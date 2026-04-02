@@ -14,10 +14,13 @@ function normalizeIdleTimeoutMs(value: string | undefined, fallback: number): nu
 /**
  * Returns the idle timeout used for OpenAI-family streaming transports.
  *
- * Set `PI_OPENAI_STREAM_IDLE_TIMEOUT_MS=0` to disable the watchdog.
+ * Resolution order (first set wins):
+ *   PI_OPENAI_STREAM_IDLE_TIMEOUT_MS → PI_REQUEST_TIMEOUT → default (45 s)
+ * Set to `0` to disable the watchdog.
  */
 export function getOpenAIStreamIdleTimeoutMs(): number | undefined {
-	return normalizeIdleTimeoutMs($env.PI_OPENAI_STREAM_IDLE_TIMEOUT_MS, DEFAULT_OPENAI_STREAM_IDLE_TIMEOUT_MS);
+	const envValue = $env.PI_OPENAI_STREAM_IDLE_TIMEOUT_MS ?? $env.PI_REQUEST_TIMEOUT;
+	return normalizeIdleTimeoutMs(envValue, DEFAULT_OPENAI_STREAM_IDLE_TIMEOUT_MS);
 }
 
 /**
@@ -25,14 +28,17 @@ export function getOpenAIStreamIdleTimeoutMs(): number | undefined {
  * The first token can legitimately take longer than later inter-event gaps,
  * so the default never undershoots the steady-state idle timeout.
  *
- * Set `PI_STREAM_FIRST_EVENT_TIMEOUT_MS=0` to disable the watchdog.
+ * Resolution order (first set wins):
+ *   PI_STREAM_FIRST_EVENT_TIMEOUT_MS → PI_REQUEST_TIMEOUT → default (45 s)
+ * Set to `0` to disable the watchdog.
  */
 export function getStreamFirstEventTimeoutMs(idleTimeoutMs?: number): number | undefined {
 	const fallback =
 		idleTimeoutMs === undefined
 			? DEFAULT_STREAM_FIRST_EVENT_TIMEOUT_MS
 			: Math.max(DEFAULT_STREAM_FIRST_EVENT_TIMEOUT_MS, idleTimeoutMs);
-	return normalizeIdleTimeoutMs($env.PI_STREAM_FIRST_EVENT_TIMEOUT_MS, fallback);
+	const envValue = $env.PI_STREAM_FIRST_EVENT_TIMEOUT_MS ?? $env.PI_REQUEST_TIMEOUT;
+	return normalizeIdleTimeoutMs(envValue, fallback);
 }
 
 export interface FirstEventWatchdog {

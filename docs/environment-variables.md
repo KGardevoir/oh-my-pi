@@ -175,6 +175,21 @@ OAuth host chain: `KIMI_CODE_OAUTH_HOST` → `KIMI_OAUTH_HOST` → `https://auth
 | `DEBUG_CURSOR` | Enables provider debug logs; `2`/`verbose` for detailed payload snippets |
 | `DEBUG_CURSOR_LOG` | Optional file path for JSONL debug log output |
 
+### Streaming request timeouts
+
+These variables control how long the AI streaming layer waits before aborting a stalled request.
+They apply to all providers that use OpenAI-compatible streaming (Ollama, llama.cpp, LM Studio, vLLM,
+OpenAI, Anthropic, Azure OpenAI, and others).
+
+`PI_REQUEST_TIMEOUT` is the top-level knob. The more specific overrides below take precedence when set.
+`OMP_REQUEST_TIMEOUT` is accepted as an alias (standard `OMP_*` → `PI_*` mirroring).
+
+| Variable | Default | Behavior |
+|---|---|---|
+| `PI_REQUEST_TIMEOUT` | `45000` | Streaming timeout in ms applied to both first-token wait and inter-token idle gap. Set to `0` or a negative value to disable all stream watchdogs (useful for large local models on consumer GPUs where TTFT can exceed 30 s). |
+| `PI_STREAM_FIRST_EVENT_TIMEOUT_MS` | `45000` | Overrides only the first-token wait timeout; takes precedence over `PI_REQUEST_TIMEOUT`. Set to `0` to disable. |
+| `PI_OPENAI_STREAM_IDLE_TIMEOUT_MS` | `45000` | Overrides only the inter-token idle timeout; takes precedence over `PI_REQUEST_TIMEOUT`. Set to `0` to disable. |
+
 ### Prompt cache compatibility switch
 
 | Variable | Behavior |
